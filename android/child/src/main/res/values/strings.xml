@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Семья</string>
+    <string name="notif_channel_status">Состояние защиты</string>
+    <string name="notif_title">Родительский контроль активен</string>
+    <string name="notif_text">Отслеживается время и местоположение</string>
+</resources>
