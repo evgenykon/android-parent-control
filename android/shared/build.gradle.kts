@@ -9,4 +9,12 @@ kotlin {
 
 dependencies {
     api(libs.kotlinx.serialization.json)
+    testImplementation(kotlin("test"))
+}
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "failed", "skipped")
+    }
 }
