@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: pc
+      POSTGRES_USER: pc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pc}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pc -d pc"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://pc:${POSTGRES_PASSWORD:-pc}@db:5432/pc
+      REDIS_URL: redis://redis:6379
+      PARENT_TOKEN: ${PARENT_TOKEN:-dev-parent-token}
+      PORT: "8080"
+      GEO_RETENTION_DAYS: "30"
+    ports:
+      - "8080:8080"
+
+volumes:
+  db:
+  redis:

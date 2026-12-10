@@ -1,0 +1,42 @@
+name: Server
+
+on:
+  push:
+    branches: [main, "server/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start stack
+        run: docker compose up -d --build
+
+      - name: Wait for API
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/health > /dev/null; then echo "api ready"; exit 0; fi
+            sleep 2
+          done
+          echo "api did not start"; docker compose logs; exit 1
+
+      - name: Smoke test
+        run: docker compose run --rm -e SMOKE_URL=http://api:8080 api node dist/smoke.js
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v
