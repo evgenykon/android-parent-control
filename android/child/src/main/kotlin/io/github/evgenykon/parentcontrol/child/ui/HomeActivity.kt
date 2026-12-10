@@ -41,9 +41,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.InstallMobile
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Sos
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -322,7 +322,7 @@ private fun LauncherScreen() {
                             runCatching { context.startActivity(market) }
                         }
                     }) {
-                        Icon(Icons.Filled.InstallMobile, contentDescription = null)
+                        Icon(Icons.Filled.Add, contentDescription = null)
                         Spacer(Modifier.size(4.dp))
                         Text(if (policy?.installBlocked == true) "Запросить установку" else "Установить")
                     }
@@ -376,7 +376,7 @@ private fun LauncherScreen() {
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Icon(Icons.Filled.Sos, contentDescription = null)
+                    Icon(Icons.Filled.Warning, contentDescription = null)
                     Spacer(Modifier.size(8.dp))
                     Text("Нужна помощь")
                 }
