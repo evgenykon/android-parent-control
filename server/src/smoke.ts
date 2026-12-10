@@ -151,6 +151,14 @@ async function main(): Promise<void> {
   );
   check('usage reaches parent', !!usageUpdate, usageUpdate?.device?.usage);
 
+  // Kotlin-клиент (kotlinx.serialization) присылает отсутствующие поля как null — это должно приниматься.
+  const withNulls = await api('PUT', `/api/devices/${deviceId}/policy`, {
+    installBlocked: true,
+    resetTime: null,
+    apps: null,
+  });
+  check('policy patch with nulls accepted', withNulls.status === 200, withNulls.json);
+
   // --- запрос времени ≤30 мин: авто ---
   child.clear();
   childWs.send(JSON.stringify({ type: 'request', request: { id: randomUUID(), kind: 'TIME', package: pkg, label: 'Smoke Game', minutes: 20, message: null } }));

@@ -14,12 +14,12 @@ const appRuleInput = z.object({
 });
 
 const policyInput = z.object({
-  installBlocked: z.boolean().optional(),
+  installBlocked: z.boolean().nullish(),
   resetTime: z
     .string()
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'resetTime must be HH:MM')
-    .optional(),
-  apps: z.array(appRuleInput).max(500).optional(),
+    .nullish(),
+  apps: z.array(appRuleInput).max(500).nullish(),
 });
 
 const claimInput = z.object({
@@ -96,8 +96,11 @@ export function registerRoutes(app: FastifyInstance): void {
     const id = req.params.id;
     await ensureDevice(id);
     const body = parse(policyInput, req.body ?? {});
-    if (body.installBlocked !== undefined || body.resetTime !== undefined) {
-      await repo.setPolicySettings(id, { installBlocked: body.installBlocked, resetTime: body.resetTime });
+    if (body.installBlocked != null || body.resetTime != null) {
+      await repo.setPolicySettings(id, {
+        installBlocked: body.installBlocked ?? undefined,
+        resetTime: body.resetTime ?? undefined,
+      });
     }
     if (body.apps) {
       await repo.replaceAppRules(
