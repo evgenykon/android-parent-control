@@ -124,3 +124,71 @@ data class PairClaimResponse(
     val deviceId: String,
     val token: String,
 )
+
+// ---- снимок состояния для приложения родителя ---------------------------
+
+@Serializable
+data class RequestInfo(
+    val id: String,
+    val kind: String,
+    @SerialName("package") val packageName: String? = null,
+    val label: String? = null,
+    val minutes: Int? = null,
+    val message: String? = null,
+    val status: String? = null,
+    val createdAtMs: Long? = null,
+)
+
+@Serializable
+data class DeviceView(
+    val id: String,
+    val name: String = "",
+    val online: Boolean = false,
+    val lastSeenMs: Long? = null,
+    val batteryPct: Int? = null,
+    val isDeviceOwner: Boolean = false,
+    val model: String? = null,
+    val androidVersion: String? = null,
+    val appVersion: String? = null,
+    val policy: PolicyMsg = PolicyMsg(),
+    val usage: UsageMsg = UsageMsg(date = ""),
+    val location: LocationMsg? = null,
+    val apps: List<AppInfo> = emptyList(),
+    val requests: List<RequestInfo> = emptyList(),
+    val alerts: List<AlertMsg> = emptyList(),
+)
+
+@Serializable
+data class SnapshotMsg(
+    val type: String = "snapshot",
+    val devices: List<DeviceView> = emptyList(),
+)
+
+@Serializable
+data class UpdateMsg(
+    val type: String = "update",
+    val device: DeviceView,
+)
+
+@Serializable
+data class GeoDay(
+    val date: String,
+    val points: Int = 0,
+    val firstMs: Long = 0L,
+    val lastMs: Long = 0L,
+)
+
+@Serializable
+data class AppRulePatch(
+    @SerialName("package") val packageName: String,
+    val label: String = "",
+    val mode: AppMode = AppMode.FREE,
+    val dailyMinutes: Int = 0,
+)
+
+@Serializable
+data class PolicyPatch(
+    val installBlocked: Boolean? = null,
+    val resetTime: String? = null,
+    val apps: List<AppRulePatch>? = null,
+)

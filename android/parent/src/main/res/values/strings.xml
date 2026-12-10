@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Родитель</string>
+    <string name="service_title">Связь с устройством</string>
+    <string name="service_text">Запросы и тревоги приходят сразу</string>
 </resources>
